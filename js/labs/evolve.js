@@ -12,13 +12,13 @@ export default {id:'evolve',name:'התפתחות בזמן של סופרפוזי�
    <div><p>מצב ראשון:</p><div id="na"></div><p>מצב שני:</p><div id="nb"></div>${slider('w','משקל המצב השני '+inline('|c_2|^2'),0,1,.05,.5)}${slider('t','זמן '+inline('t/T'),0,2,.01,0)}<button class="btn" id="pl">הפעלה</button><div id="i" class="say"></div></div></div>
    <div class="card"><h3>נחשו לפני שמגלים</h3><p>בבור אינסופי מחברים את המצבים 1 ו־3. האם ${inline('\\langle x\\rangle')} תלוי בזמן? והאם ${inline('|\\psi|^2')} תלוי בזמן?</p><button class="btn" id="rv">הצגת התשובה</button><div id="a"></div></div>`;
   const $=by(root),C=new Plot($('c'),{x:[0,1],y:[0,5],h:200}),M=new Plot($('m'),{x:[0,2],y:[0,1],h:130,xt:[[0,'0'],[1,'T'],[2,'2T']]});
-  let sys='well',a=1,b=2,run=0;
+  let sys='well',a=1,b=2,run=0,time=0;
   const pick=()=>{const S=SYS[sys];for(const [id,v] of [['na',a],['nb',b]])$(id).innerHTML=`<div class="seg" role="group">${S.levels.map(n=>`<button data-k="${n}" aria-pressed="${n===v}">${n}</button>`).join('')}</div>`};
   const state=()=>{const S=SYS[sys],w=a===b?0:+$('w').value,c1=Math.sqrt(1-w),c2=a===b?1:Math.sqrt(w),dE=S.E(b)-S.E(a);
     const N=300,[x0,x1]=S.x,dx=(x1-x0)/N;let x11=0,x22=0,x12=0;
     for(let i=0;i<N;i++){const x=x0+(i+.5)*dx,p=S.phi(a,x),q=S.phi(b,x);x11+=x*p*p*dx;x22+=x*q*q*dx;x12+=x*p*q*dx}
     const k1=a===b?0:c1,mean=ph=>k1*k1*x11+c2*c2*x22+2*k1*c2*x12*Math.cos(ph);return {S,c1:k1,c2,dE,mean,x12}};
-  const draw=()=>{const {S,c1,c2,dE,mean,x12}=state(),tau=+$('t').value,ph=2*Math.PI*tau;
+  const draw=()=>{const {S,c1,c2,dE,mean,x12}=state(),tau=time,ph=2*Math.PI*tau;
     $('wo').textContent=fx(+$('w').value,2);$('to').textContent=fx(tau,2);
     Object.assign(C,{x:S.x,y:[0,S.h],xt:S.xt});const rho=x=>{const p=c1*S.phi(a,x),q=c2*S.phi(b,x);return p*p+q*q+2*p*q*Math.cos(ph)};
     C.begin().area(rho,'--time').line(rho,'--time').vline(mean(ph),'--freq');
@@ -28,8 +28,8 @@ export default {id:'evolve',name:'התפתחות בזמן של סופרפוזי�
     $('i').innerHTML=a===b||c1*c2===0?'<b>מצב עצמי יחיד.</b> זהו מצב סטציונרי: שום דבר לא תלוי בזמן.':`${block(`T=\\frac{2\\pi\\hbar}{|E_{${b}}-E_{${a}}|}`)}<p>${moves?`הממוצע ${inline('\\langle x\\rangle')} מתנדנד.`:`הצפיפות משתנה, אבל ${inline('\\langle x\\rangle')} <b>קבוע</b>, כי ${inline(`\\langle ${a}|x|${b}\\rangle`)} ${sys==='well'?'מתאפס כששני המצבים באותה זוגיות':'שונה מאפס רק כשהמספרים נבדלים ב־1'}.`}</p>`;
     fitMath(root)};
   const stop=()=>{cancelAnimationFrame(run);run=0;$('pl').textContent='הפעלה'};
-  const play=()=>{let last=performance.now();const step=now=>{if(!$('c').isConnected)return;$('t').value=(+$('t').value+Math.min(now-last,60)/3500)%2;last=now;draw();run=requestAnimationFrame(step)};run=requestAnimationFrame(step);$('pl').textContent='עצירה'};
-  $('pl').onclick=()=>run?stop():play();$('t').oninput=()=>{stop();draw()};$('w').oninput=draw;
+  const play=()=>{let last=performance.now();const step=now=>{if(!$('c').isConnected)return;time=(time+Math.min(now-last,60)/3500)%2;$('t').value=time;last=now;draw();run=requestAnimationFrame(step)};run=requestAnimationFrame(step);$('pl').textContent='עצירה'};
+  $('pl').onclick=()=>run?stop():play();$('t').oninput=()=>{stop();time=+$('t').value;draw()};$('w').oninput=draw;
   onSwitch(root,'s',k=>{sys=k;[a,b]=k==='well'?[1,2]:[0,1];pick();draw()});
   for(const id of ['na','nb'])$(id).onclick=e=>{const n=e.target.closest('button');if(!n)return;id==='na'?a=+n.dataset.k:b=+n.dataset.k;pick();draw()};
   $('rv').onclick=()=>{a=1;b=3;sys='well';for(const x of $('s').children)x.setAttribute('aria-pressed',x.dataset.k==='well');$('w').value=.5;pick();draw();$('a').innerHTML='<div class="say">הצפיפות כן משתנה, כי יש הפרש אנרגיות. הממוצע לא: שני המצבים סימטריים סביב אמצע הבור, ולכן איבר המטריצה בין 1 ל־3 מתאפס. הגרף עודכן למקרה הזה.</div>'};

@@ -183,7 +183,7 @@ function mark(A,id,g){const o=S.state().errors[id]?.status==='open';S.grade(id,g
 /* ---------- typed final answers ---------- */
 const PAD=[['π','π'],['√','√(|)'],['x²','^2'],['xⁿ','^(|)'],['e','e^(|)'],['a/b','/'],['( )','(|)'],['|x|','|\u0001|']];
 const NAMES={hbar:'ħ',w:'ω',al:'α',be:'β',th:'θ',ph:'φ',lam:'λ',la:'λ',eps:'ε',mu:'μ',Om:'Ω',De:'Δ',psi:'ψ'};
-const vname=v=>NAMES[v]||v;
+const vname=v=>v==='I0'?'I':NAMES[v]||v;
 function answerBox(p,P){
   const ok=p.check.every((_,i)=>P.res[i]?.ok);
   return `<div class="ans"><h3>בדיקת התשובה שלי</h3>
@@ -200,13 +200,20 @@ function bindAnswers(q,A,pi){
     const e=field?.isConnected&&!field.readOnly?field:view.querySelector('[data-ans]:not([readonly])');if(!e)return;const [a,z,c]=[e.selectionStart,e.selectionEnd,b.dataset.ins],bar=c.includes('\u0001')?'\u0001':'|',one=c.length===1,at=one?-1:c.indexOf(bar),t=at<0?c:c.replace(bar,e.value.slice(a,z));
     e.focus();e.setRangeText(t,a,z,'end');if(at>=0){const p=a+at+(z-a);e.setSelectionRange(p,p)}e.dispatchEvent(new Event('input'))}}
 }
+/** A field of a set is right if it matches any of the values that no other field has taken. */
+function anyOrder(s,p,P){
+  const taken=new Set(P.res.filter(r=>r?.ok).map(r=>r.j)),free=p.check.map((f,j)=>[f,j]).filter(([f,j])=>f.anyorder&&!taken.has(j));
+  let first;for(const [f,j] of free){const r=check(s,f);if(r.ok)return {...r,j};first??={...r,hint:null,near:r.near}}
+  return first;
+}
 function checkAnswers(q,A,i){
   const p=q.parts[i],P=part(A,i);
-  let n=0;p.check.forEach((f,k)=>{const s=P.ans[k];if(P.res[k]?.ok||!s?.trim())return;n++;try{P.res[k]=check(s,f)}catch(e){P.res[k]={ok:false,bad:e.message};return}if(!P.res[k].ok&&!P.res[k].near)P.miss++});
+  let n=0;p.check.forEach((f,k)=>{const s=P.ans[k];if(P.res[k]?.ok||!s?.trim())return;n++;try{P.res[k]=f.anyorder?anyOrder(s,p,P):check(s,f)}catch(e){P.res[k]={ok:false,bad:e.message};return}
+    if(f.mult4&&P.res[k].ok&&p.check.some((g,j)=>j!==k&&g.mult4&&P.res[j]?.ok&&P.res[j].val===P.res[k].val)){P.res[k]={ok:false,bad:'את הערך הזה כבר כתבתם בשדה השני.'};return}if(!P.res[k].ok&&!P.res[k].near)P.miss++});
   if(!n)return toast('קודם מקלידים תשובה');
   // Two different quantities cannot both be the very same text, even if each has a reading that fits.
   const txt=k=>(P.ans[k]||'').replace(/\s/g,'');
-  p.check.forEach((f,k)=>{if(P.res[k]?.ok&&p.check.some((g,j)=>j!==k&&g.e!==f.e&&P.res[j]?.ok&&txt(j)===txt(k)))P.clash=(P.clash||[]).concat(k)});
+  p.check.forEach((f,k)=>{if(P.res[k]?.ok&&!f.anyorder&&p.check.some((g,j)=>j!==k&&g.e!==f.e&&P.res[j]?.ok&&txt(j)===txt(k)))P.clash=(P.clash||[]).concat(k)});
   if(P.clash){for(const k of P.clash)P.res[k]={ok:false,bad:'אותו ביטוי נכתב בשני שדות של גדלים שונים. הוסיפו סוגריים כדי שיהיה ברור מה במכנה.'};delete P.clash}
   const ok=p.check.every((_,k)=>P.res[k]?.ok);
   if(P.miss&&!P.missed){P.missed=1;S.logError(q.id,'pick')}

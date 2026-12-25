@@ -25,7 +25,7 @@ export default {id:'bloch',name:'כדור בלוך ומדידת ספין',desc:'
     path([[0,0,0],n],'--freq',3.4);const p=P(n);g.fillStyle=css('--freq');g.beginPath();g.arc(p[0],p[1],6,0,7);g.fill();
     $('tho').textContent=$('th').value+'°';$('pho').textContent=$('ph').value+'°';$('to').textContent=$('t').value+'°';
     $('st').innerHTML=block(`|\\psi\\rangle=\\cos\\tfrac{\\theta}{2}|0\\rangle+e^{i\\varphi}\\sin\\tfrac{\\theta}{2}|1\\rangle`)+block(`\\langle\\vec\\sigma\\rangle=(${n.map(q=>fx(q,2).replace('−','-')).join(',\\ ')})`);
-    $('pr').innerHTML=`<table><tr><th>מדידה</th><th>${inline('P(+1)')}</th><th>${inline('P(-1)')}</th></tr>${['x','y','z'].map((k,i)=>`<tr><td>${inline('\\sigma_'+k)}</td><td dir="ltr">${fx((1+n[i])/2,2)}</td><td dir="ltr">${fx((1-n[i])/2,2)}</td></tr>`).join('')}</table>`;
+    $('pr').innerHTML=`<table class="keep"><tr><th>מדידה</th><th>${inline('P(+1)')}</th><th>${inline('P(-1)')}</th></tr>${['x','y','z'].map((k,i)=>`<tr><td>${inline('\\sigma_'+k)}</td><td dir="ltr">${fx((1+n[i])/2,2)}</td><td dir="ltr">${fx((1-n[i])/2,2)}</td></tr>`).join('')}</table>`;
     fitMath(root)};
   const set=(th,ph)=>{$('th').value=th;$('ph').value=ph;$('t').value=0;draw()};
   for(const b of root.querySelectorAll('[data-m]'))b.onclick=()=>{const k=b.dataset.m,i='xyz'.indexOf(k),p=(1+vec()[i])/2,up=Math.random()<p;

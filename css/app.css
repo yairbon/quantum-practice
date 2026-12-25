@@ -234,3 +234,4 @@ section+section.stage,.stage{margin:20px 0 0;scroll-margin:64px 0 96px;outline:0
 .nosheet{display:inline-block;border-radius:8px;padding:0 8px;background:var(--soft-f);color:var(--freq);font-size:.85rem;font-weight:600}.insheet{display:inline-block;border-radius:8px;padding:0 8px;background:var(--soft);font-size:.85rem}
 .qfig{margin:12px 0}.qfig svg{display:block;width:100%;max-width:560px;height:auto;margin:auto}.thm h4{margin:10px 0 4px}.thm dt{font-weight:600;margin-top:8px}.thm dd{margin:0}
 .psol{scroll-margin:64px 0 190px}
+@media(max-width:599px){#view table.keep{display:table;width:100%!important}#view table.keep tbody{display:table-row-group}#view table.keep tr{display:table-row;border:0;padding:0}#view table.keep td{display:table-cell;padding:6px 8px;border-top:1px solid var(--line)}#view table.keep td:first-child{color:inherit}}
