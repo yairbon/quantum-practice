@@ -37,7 +37,7 @@ function pathHTML(c){
   const T=c.topics.topics,n=T.filter(done).length,nx=nextTopic(c),now=thisWeek(c),P=S.state().progress;
   const mark=q=>P[q.id]?`<span class="st ${P[q.id].last==='good'?'ok':'half'}">${P[q.id].last==='good'?'נפתר':'לחזור'}</span>`:'';
   const ask=q=>`<li><button class="qlink" data-q="${q.id}"><span>${rich(q.title)}<small>${esc(q.source.label)}</small></span>${mark(q)}</button></li>`;
-  const kind={homework:0,tutorial:1,exam:2,interactive:3},inWeek=w=>c.qs.filter(q=>q.week===w).sort((a,b)=>kind[a.source.type]-kind[b.source.type]||a.id.localeCompare(b.id,'en',{numeric:true}));
+  const kind={homework:0,tutorial:1,exam:2,interactive:3,book:4},inWeek=w=>c.qs.filter(q=>q.week===w).sort((a,b)=>kind[a.source.type]-kind[b.source.type]||a.id.localeCompare(b.id,'en',{numeric:true}));
   const row=t=>`<li class="${done(t)?'on':t===nx?'cur':''}"><a href="#/guide/${t.id}"><h3>${esc(t.name)}</h3><div class="meta">${pri(t)}<span>${often(c,t)}</span></div></a></li>`;
   return `<p>הקורס לפי שבועות הסילבוס, משבוע 1 עד ${COURSE.weeks}. בכל שבוע: מה המטרה, מה לקרוא, אילו נושאים ושאלות, ועל מה לחזור.</p>
   <section class="focal"><h2>${!nx?'עברת על כל הנושאים':n?'הנושא הבא':'מתחילים כאן'}</h2>${nx?`<h3>${esc(nx.name)}</h3><p class="mute">${wk(nx)}. ${often(c,nx)}.</p>`:'<p>עכשיו כדאי לתרגל בחינות שלמות ולחזור על מה שלא יצא.</p>'}<div class="track thin" role="img" aria-label="${n} מתוך ${T.length} נושאים"><i style="width:${n/T.length*100}%"></i></div><p class="mute">${n} מתוך ${T.length} נושאים</p>${nx?`<a class="btn main" href="#/guide/${nx.id}">${n?'להמשיך':'להתחיל'}</a>`:'<a class="btn main" href="#/exam">לבחינות</a>'}</section>
@@ -129,6 +129,7 @@ let tick;export const stopTick=()=>clearInterval(tick);
 const num=q=>q.id.split('-')[1];
 /** Questions of one exam in order. The bonus question was asked of one group only, so it is not part of the grade. */
 export const examQs=(qs,e,bonus=false)=>qs.filter(q=>q.source.exam===e.id&&!!q.bonus===bonus).sort((a,b)=>a.id.localeCompare(b.id,'en',{numeric:true}));
+const took=s=>{const m=Math.max(1,Math.round(s/60));return m<60?`${m} דקות`:`${m/60|0}:${String(m%60).padStart(2,'0')} שעות`};
 const fig=q=>q.fig?`<figure class="qfig">${q.fig}</figure>`:'';
 const partHead=(q,p)=>q.parts.length>1?`<h3>סעיף ${p.h} <span class="mute">${p.points} נקודות</span></h3>`:'';
 const solPart=p=>`<div class="psol box">${md(p.sol)}</div><div class="say box"><b>תשובה סופית</b>${md(p.answer)}</div>${p.unofficial?'<p class="note">פתרון לא רשמי.</p>':''}${p.note?`<div class="note box"><b>שימו לב:</b> ${rich(p.note)}</div>`:''}`;
@@ -144,7 +145,7 @@ export function exam(c,id){
     ${X?'<p class="note">יש בחינה אחרת פתוחה. התחלה כאן תסגור אותה.</p>':''}<h3>כמה זמן?</h3><div class="seg mins" id="mins">${[[Math.round(ex.minutes*2/3),'קצר'],[ex.minutes,'רגיל'],[Math.round(ex.minutes*1.25),'תוספת 25%'],[Math.round(ex.minutes*1.5),'תוספת 50%']].map(([m,l])=>`<button data-m="${m}" data-l="${l}" aria-pressed="${l===(S.state().settings.mins||'רגיל')}"><b>${m}</b><span>${l}</span></button>`).join('')}</div><p class="mute">בדקות. הבחינה עצמה נמשכת ${ex.minutes} דקות, והבחירה נשמרת לפעם הבאה.</p>${ex.aids?`<p class="note">${esc(ex.aids)}</p>`:''}${more.length?`<p class="mute">בבחינה הזו יש שאלת בונוס שניתנה לקבוצה אחת בלבד, ולכן היא לא בציון. אפשר לפתור אותה בנפרד: <a href="#/q/${more[0].id}">לשאלת הבונוס</a>.</p>`:''}<div class="row"><button class="btn main" data-begin>להתחיל</button><a class="btn text" href="#/exam">לכל הבחינות</a></div></section>`;
     view.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m){S.setSetting('mins',b.dataset.l);for(const x of b.parentNode.children)x.setAttribute('aria-pressed',x===b)}else if('begin' in b.dataset){X={id,start:Date.now(),min:+(view.querySelector('#mins [aria-pressed=true]')?.dataset.m||ex.minutes),pt:{},done:false};keepX();exam(c,id);fitMath(view);scrollTo(0,0)}};return}
   const rest=()=>keys.filter(([k])=>X.pt[k]==null).length;
-  const head=()=>{const left=rest(),got=keys.reduce((a,[k])=>a+(X.pt[k]||0),0);return `<section class="panel ${left?'':'tm'}" id="sum"><h1>${got} מתוך ${sum}</h1><p>${left?`${left===1?'נשאר סעיף אחד':`נשארו ${left} סעיפים`} בלי ניקוד. פתחו את הפתרון, השוו לדף שלכם ובחרו כמה קיבלתם.`:'הניקוד נשמר. שאלות שלא קיבלו ניקוד מלא נכנסו לבנק הטעויות.'}</p>${X.look?`<p class="mute">${(n=>n===1?'נעזרתם באינטואיציה בשאלה אחת.':`נעזרתם באינטואיציה ב־${n} שאלות.`)(Object.keys(X.look).length)}</p>`:''}</section>`};
+  const head=()=>{const left=rest(),got=keys.reduce((a,[k])=>a+(X.pt[k]||0),0);return `<section class="panel ${left?'':'tm'}" id="sum"><h1>${got} מתוך ${sum}</h1><p>${left?`${left===1?'נשאר סעיף אחד':`נשארו ${left} סעיפים`} בלי ניקוד. פתחו את הפתרון, השוו לדף שלכם ובחרו כמה קיבלתם.`:'הניקוד נשמר. שאלות שלא קיבלו ניקוד מלא נכנסו לבנק הטעויות.'}</p>${X.sec?`<p class="mute">זמן הפתרון: ${took(X.sec)}, מתוך ${X.min} דקות.</p>`:''}${X.look?`<p class="mute">${(n=>n===1?'נעזרתם באינטואיציה בשאלה אחת.':`נעזרתם באינטואיציה ב־${n} שאלות.`)(Object.keys(X.look).length)}</p>`:''}</section>`};
   view.innerHTML=`<div class="clock" id="clock"><b>${esc(name)}</b><span id="tm" dir="ltr"></span></div>${X.done?head():''}
   ${l.map(q=>`<section class="panel ${c.side(q.exam_archetype)}"><div class="bar"><h2>שאלה ${num(q)}</h2><b>${q.points} נקודות</b></div><div class="box">${md(q.body)}</div>${fig(q)}
    ${q.parts.map((p,i)=>`${partHead(q,p)}<div class="box">${md(p.ask)}</div>${X.done?`<details class="sol" data-op="${q.id}:${i}" ${X.op===`${q.id}:${i}`?'open':''}><summary>הפתרון</summary>${solPart(p)}</details><div class="grade five">${[0,.25,.5,.75,1].map(f=>{const v=Math.round(p.points*f*4)/4;return `<button class="btn ${X.pt[`${q.id}:${i}`]===v?'main':''}" data-r="${q.id}:${i}" data-p="${v}" aria-label="${v} נקודות">${v}</button>`}).join('')}</div>`:''}`).join('')}
@@ -157,10 +158,10 @@ export function exam(c,id){
     if(!X)return exam(c,id);
     if(d.p!=null){X.pt[d.r]=+d.p;if(!rest()){const s=keys.reduce((a,[k])=>a+X.pt[k],0);
       // Changing a score later corrects this attempt; it is not a new one.
-      if(!X.log){X.log={};X.best=S.state().exams[id]?.best||0;X.had=l.map(q=>q.id).filter(i=>S.state().errors[i]?.status==='open');S.saveExam(id,s,sum)}else S.saveExam(id,s,sum,X.best);
+      if(!X.log){X.log={};X.best=S.state().exams[id]?.best||0;X.had=l.map(q=>q.id).filter(i=>S.state().errors[i]?.status==='open');S.saveExam(id,s,sum,undefined,X.sec)}else S.saveExam(id,s,sum,X.best,X.sec);
       for(const q of l){const k=q.parts.reduce((a,_,i)=>a+X.pt[`${q.id}:${i}`],0)/q.points,g=k>=.999?'good':k>=.5?'partial':'bad',was=X.log[q.id];if(g===was)continue;X.log[q.id]=g;if(g==='good'){if(was&&!X.had.includes(q.id))S.closeError(q.id)}else if(!was||was==='good')S.logError(q.id,'solve');S.grade(q.id,g);S.recordStep(q.id,'solve',g==='good')}c.due()}}
     else if(('end' in d||'quit' in d||('close' in d&&rest()))&&!d.sure){d.sure=1;b.textContent='לחיצה נוספת לאישור';return}
-    else if('end' in d){X.done=true;top=true}
+    else if('end' in d){X.done=true;X.sec=Math.max(1,Math.round((Date.now()-X.start)/1000));top=true}
     else if('quit' in d||'close' in d){X=null;keepX();location.hash='#/exam';return}
     else return;
     keepX();
@@ -171,5 +172,5 @@ export function exam(c,id){
 }
 function examList(c){
   const E=S.state().exams;
-  c.view.innerHTML=`<h1>תרגול</h1>${modes('exam')}<p>${c.topics.exams.length} בחינות מהקורס, עם הניקוד ועם שעון. כדאי לשמור את שתי האחרונות לשבוע שלפני הבחינה.</p><div class="exams">${[...c.topics.exams].reverse().map(e=>{const l=examQs(c.qs,e),r=E[e.id];return `<a class="panel ${X?.id===e.id?'fr':'tm'}" href="#/exam/${e.id}"><h2>${esc(e.label)}</h2><span class="mute">${l.length} שאלות</span>${X?.id===e.id?'<b>פתוחה, להמשיך</b>':r?`<b>${r.score} מתוך ${r.of}</b>${r.n>1?`<span class="mute"> הטוב ביותר: ${r.best}</span>`:''}`:'<span class="mute">עוד לא נפתרה</span>'}</a>`}).join('')}</div>`;c.view.className='wide';c.view.onclick=null;
+  c.view.innerHTML=`<h1>תרגול</h1>${modes('exam')}<p>${c.topics.exams.length} בחינות מהקורס, עם הניקוד ועם שעון. כדאי לשמור את שתי האחרונות לשבוע שלפני הבחינה.</p><div class="exams">${[...c.topics.exams].reverse().map(e=>{const l=examQs(c.qs,e),r=E[e.id];return `<a class="panel ${X?.id===e.id?'fr':'tm'}" href="#/exam/${e.id}"><h2>${esc(e.label)}</h2><span class="mute">${l.length} שאלות</span>${X?.id===e.id?'<b>פתוחה, להמשיך</b>':r?`<b>${r.score} מתוך ${r.of}</b>${r.sec?`<span class="mute"> זמן: ${took(r.sec)}</span>`:''}${r.n>1?`<span class="mute"> הטוב ביותר: ${r.best}</span>`:''}`:'<span class="mute">עוד לא נפתרה</span>'}</a>`}).join('')}</div>`;c.view.className='wide';c.view.onclick=null;
 }

@@ -35,7 +35,7 @@ export function grade(id,g){
 /** First attempt of each stage, for the weakness map. A later attempt on another day replaces it. */
 export function recordStep(id,k,good){const now=Date.now();S.steps[id]={...S.steps[id],[k]:good?1:0,[k+'At']:now,updatedAt:now};save()}
 /** best is given when the score of the same attempt is corrected. */
-export function saveExam(id,score,of,best){const b=S.exams[id],top=best==null?b?.best??0:Math.max(best,b?.other??0);S.exams[id]={...(b?.other!=null&&{other:b.other}),score,of,best:Math.max(score,top),n:(b?.n||0)+(best==null||!b?1:0),updatedAt:Date.now()};save()}
+export function saveExam(id,score,of,best,sec){const b=S.exams[id],top=best==null?b?.best??0:Math.max(best,b?.other??0);S.exams[id]={...(b?.other!=null&&{other:b.other}),...(sec&&{sec}),score,of,best:Math.max(score,top),n:(b?.n||0)+(best==null||!b?1:0),updatedAt:Date.now()};save()}
 export function card(id,known){const b=S.cards[id]?.box||0;S.cards[id]={box:known?Math.min(4,b+1):0,updatedAt:Date.now()};save()}
 /** Topics of the course path that were marked as studied. */
 export function setPath(id,done){S.path[id]={done:done?1:0,updatedAt:Date.now()};save()}

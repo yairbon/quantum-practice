@@ -8,7 +8,8 @@ export const COURSE={
   "exam": "בחינות",
   "homework": "תרגילי בית",
   "tutorial": "תרגולים",
-  "interactive": "שאלות אינטראקטיביות"
+  "interactive": "שאלות אינטראקטיביות",
+  "book": "ספר הקורס"
  },
  "imaginary": "i"
 };

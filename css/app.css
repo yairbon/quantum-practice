@@ -235,3 +235,5 @@ section+section.stage,.stage{margin:20px 0 0;scroll-margin:64px 0 96px;outline:0
 .qfig{margin:12px 0}.qfig svg{display:block;width:100%;max-width:560px;height:auto;margin:auto}.thm h4{margin:10px 0 4px}.thm dt{font-weight:600;margin-top:8px}.thm dd{margin:0}
 .psol{scroll-margin:64px 0 190px}
 @media(max-width:599px){#view table.keep{display:table;width:100%!important}#view table.keep tbody{display:table-row-group}#view table.keep tr{display:table-row;border:0;padding:0}#view table.keep td{display:table-cell;padding:6px 8px;border-top:1px solid var(--line)}#view table.keep td:first-child{color:inherit}}
+/* A tablet held sideways: the question stays beside the solution. */
+@media(min-width:900px) and (orientation:landscape){main.solve{max-width:1240px}main.solve>.qside,main.solve>.qmain{min-width:0}body.solving main.solve{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px;align-items:start;align-content:start}main.solve>.qbar,main.solve>.go{grid-column:1/-1}main.solve>.qside{position:sticky;top:8px;max-height:calc(100vh - 120px);overflow:auto}}

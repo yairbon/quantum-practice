@@ -11,11 +11,11 @@ export function tapWeek(f,w){
   return {...f,weeks:f.weeks.includes(w)?f.weeks.filter(x=>x!==w):[...f.weeks,w].sort((a,b)=>a-b)};
 }
 export function applyFilter(qs,f,{progress={},errors={}}={}){
-  const has=(l,v)=>!l.length||l.includes(v), norm=s=>s.toLowerCase().replace(/['"׳״’]/g,''),t=norm(f.text.trim());
+  const has=(l,v)=>!l.length||l.includes(v), norm=s=>s.toLowerCase().replace(/['"׳״’]/g,'').replace(/[־–‐]/g,'-'),words=norm(f.text).split(/\s+/).filter(Boolean);
   return qs.filter(q=>has(f.weeks,q.week)&&has(f.arch,q.exam_archetype)&&has(f.src,q.source.type)
     &&(!f.topics.length||q.topics.some(x=>f.topics.includes(x)))
     &&(!f.high||q.exam_frequency==='high')
     &&(f.status==='all'||(f.status==='new'?!progress[q.id]:errors[q.id]?.status==='open'))
-    &&(!t||norm(q.title+' '+q.source.label+' '+q.body+' '+q.id).includes(t)))
+    &&(!words.length||(h=>words.every(w=>h.includes(w)||h.includes(w.replace(/-/g,' '))))(norm(q.title+' '+q.source.label+' '+q.body+' '+q.id+' '+(q.names||'')))))
    .sort((a,b)=>f.high?(b.exam_count-a.exam_count||a.week-b.week):(a.week-b.week||b.exam_count-a.exam_count)||a.id.localeCompare(b.id));
 }
